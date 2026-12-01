@@ -1,12 +1,14 @@
 # Plex.Core.Http
 
+[![CI](https://github.com/ManuelSaleta/plex-core-http/actions/workflows/ci.yml/badge.svg)](https://github.com/ManuelSaleta/plex-core-http/actions/workflows/ci.yml)
+[![Publish to NuGet](https://github.com/ManuelSaleta/plex-core-http/actions/workflows/publish.yaml/badge.svg)](https://github.com/ManuelSaleta/plex-core-http/actions/workflows/publish.yaml)
 [![NuGet Version](https://img.shields.io/nuget/v/Plex.Core.Http.svg?style=flat-square)](https://www.nuget.org/packages/Plex.Core.Http/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![.NET Compatibility](https://img.shields.io/badge/.NET-%3E%3D%2010.0-512BD4.svg?style=flat-square)](https://dotnet.microsoft.com/)
 
 A modern, minimal, lightweight, and high-performance .NET `HttpClient` library for communicating with [Plex Media Server](https://www.plex.tv/), based on the official [Plex OpenAPI Specification v1.23.3](https://developer.plex.tv/pms/).
 
-Built with modern C# and `System.Text.Json`, `Plex.Core.Http` provides strongly-typed models, idiomatic `IHttpClientFactory` / Dependency Injection support, and automatic Plex header management.
+Built with modern C# and `System.Text.Json`, `Plex.Core.Http` provides strongly-typed models, idiomatic `IHttpClientFactory` / Dependency Injection support, and automatic Plex header management. Published under **[ChaoticDreams](https://www.nuget.org/profiles/ChaoticDreams)** via NuGet Trusted Publishing (OIDC) and GitHub Packages.
 
 ---
 
@@ -196,29 +198,22 @@ Console.WriteLine($"Currently active streams: {activeSessions.Count}");
 
 ---
 
-## Publishing to NuGet
+## Publishing
 
-### 1. Pack with .NET CLI
+### 1. Pack Locally
 
 ```bash
 dotnet pack -c Release -o ./nupkg
 ```
 
-### 2. Publish Manually
+### 2. Automated via NuGet Trusted Publishing & GitHub Packages
 
-```bash
-dotnet nuget push ./nupkg/Plex.Core.Http.*.nupkg \
-  --api-key <YOUR_NUGET_API_KEY> \
-  --source https://api.nuget.org/v3/index.json \
-  --skip-duplicate
-```
+Packages are published automatically via GitHub Actions without any stored long-lived API keys:
 
-### 3. Automated via GitHub Actions
-
-This repository includes automated GitHub Actions workflows:
-
-- **`ci.yml`**: Automatically builds and tests pull requests and pushes to `main`.
-- **`publish.yml`**: On creating a GitHub Release (or running manually via `workflow_dispatch`), packages the project and pushes to NuGet using the `NUGET_API_KEY` repository secret.
+- **`ci.yml`**: Restores, builds, runs unit tests, and packs the NuGet package on every push and pull request to `main`.
+- **`publish.yaml`**:
+  - **NuGet Trusted Publishing (OIDC):** Exchanges a short-lived GitHub OIDC token via `NuGet/login@v1` (scoped to the `dev` environment under `ChaoticDreams`) and pushes `.nupkg` + `.snupkg` to [NuGet.org](https://www.nuget.org/packages/Plex.Core.Http/).
+  - **GitHub Packages:** Simultaneously publishes `Plex.Core.Http` to [GitHub Packages](https://github.com/ManuelSaleta/plex-core-http/pkgs/nuget/Plex.Core.Http) using `GITHUB_TOKEN`.
 
 ---
 
